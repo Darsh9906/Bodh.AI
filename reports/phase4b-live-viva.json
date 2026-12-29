@@ -1,0 +1,103 @@
+{
+  "startedAt": "2026-12-28T14:00:41.340Z",
+  "simulated": false,
+  "checks": [
+    "Recovered prior real 105B session for verification",
+    "Generated evaluation requires session access",
+    "Real Bulbul generated-question WAV",
+    "Real Saaras transcription of generated question audio (not a student recording)"
+  ],
+  "sessionId": "207b33ff-b5c6-4576-bf51-9c30bbc37fc7",
+  "questions": [
+    {
+      "id": "gen-f8e165c9-9366-49f0-a1aa-6c64123b8a70-1",
+      "subject": "Biology",
+      "topic": "Plant transport and photosynthesis",
+      "difficulty": "Intermediate",
+      "prompt": "Explain the relationship between stomata function and the trade-off between carbon dioxide uptake and water loss in plants.",
+      "source": "generated",
+      "sourceReferences": [
+        "biology-notes.pdf · Page 3 (reviewed notes)",
+        "biology-notes.pdf · Page 2 (reviewed notes)"
+      ]
+    },
+    {
+      "id": "gen-f8e165c9-9366-49f0-a1aa-6c64123b8a70-2",
+      "subject": "Biology",
+      "topic": "Plant transport and photosynthesis",
+      "difficulty": "Intermediate",
+      "prompt": "Describe the distinct roles of xylem and phloem in plant transport, and explain why roots require sugars despite lacking light.",
+      "source": "generated",
+      "sourceReferences": [
+        "biology-notes.pdf · Page 4 (reviewed notes)"
+      ]
+    },
+    {
+      "id": "gen-f8e165c9-9366-49f0-a1aa-6c64123b8a70-3",
+      "subject": "Biology",
+      "topic": "Plant transport and photosynthesis",
+      "difficulty": "Intermediate",
+      "prompt": "A student claims that increasing light intensity will always increase the rate of photosynthesis. Using the concept of limiting factors, evaluate this claim.",
+      "source": "generated",
+      "sourceReferences": [
+        "biology-notes.pdf · Page 5 (reviewed notes)"
+      ]
+    }
+  ],
+  "speechBytes": 419688,
+  "transcribedQuestion": "Explain the relationship between stomata function and the trade-off between carbon dioxide uptake and water loss in plants.",
+  "evaluations": [
+    {
+      "id": "db2783ef-217f-4e31-a1dc-765d6f8fe99a",
+      "questionId": "gen-f8e165c9-9366-49f0-a1aa-6c64123b8a70-1",
+      "evaluatedAt": "2026-12-28T14:00:58.854Z",
+      "model": "sarvam-105b",
+      "rubricVersion": "generated-v1",
+      "concepts": [
+        {
+          "conceptId": "criterion-1",
+          "classification": "correct",
+          "studentEvidence": "Stomata are small pores controlled by guard cells.",
+          "explanation": "The student correctly identifies the structure of stomata and guard cells. The essential relationship of the trade-off is demonstrated: 'but water vapour also escapes. Closing stomata reduces water loss but can limit carbon dioxide uptake. Plants must balance gas exchange with conserving water, especially in dry conditions.' The relationship between CO2 entry and water loss, and the need for balance, is fully captured.",
+          "missingUnderstanding": null,
+          "misconception": null,
+          "referenceEvidence": "Stomata are small pores controlled by guard cells that allow carbon dioxide to enter leaves for photosynthesis, but water vapour also escapes. Closing stomata reduces water loss but can limit carbon dioxide uptake. Plants must balance gas exchange with conserving water, especially in dry conditions.",
+          "needsReview": false,
+          "name": "Stomatal Trade-off Understanding",
+          "maximumMarks": 50,
+          "earnedMarks": 50,
+          "isMisconception": false
+        },
+        {
+          "conceptId": "criterion-2",
+          "classification": "correct",
+          "studentEvidence": "Most water vapour exits through stomata.",
+          "explanation": "The student correctly states that most water vapour exits through stomata and earlier links this to transpiration pull drawing water through xylem. The essential relationship between stomatal opening and water transport is fully captured.",
+          "missingUnderstanding": null,
+          "misconception": null,
+          "referenceEvidence": "Roots absorb water from soil. Root hair cells have a large surface area for absorption. Water travels upward through xylem vessels to leaves. Evaporation of water from leaf surfaces creates a transpiration pull that helps draw water through xylem. Most water vapour exits through stomata.",
+          "needsReview": false,
+          "name": "Transpiration-Stomatal Link",
+          "maximumMarks": 50,
+          "earnedMarks": 50,
+          "isMisconception": false
+        }
+      ],
+      "strengths": [
+        "The student demonstrates a clear understanding of the trade-off between CO2 uptake and water loss at the stomata, including the role of guard cells and the need for balance in dry conditions.",
+        "The student correctly links stomatal water loss to the transpiration pull and upward water movement through xylem, showing how stomatal opening influences water transport."
+      ],
+      "knowledgeGaps": [
+        "None identified; the answer covers both criteria comprehensively."
+      ],
+      "misconceptions": [
+        "None identified."
+      ],
+      "overallFeedback": "The student's response is comprehensive and accurate. It correctly explains the stomatal trade-off and the transpiration-stomatal link, with no significant gaps or errors.",
+      "suggestedFollowUpQuestion": "How does the plant hormone abscisic acid (ABA) influence stomatal closure during drought, and what is the physiological consequence for photosynthesis?",
+      "score": 100
+    }
+  ],
+  "failure": "{\"error\":{\"code\":\"TIMEOUT\",\"message\":\"Evaluation took too long or was cancelled. Your transcript is unchanged; try again.\"}}\n\n504 !== 200\n",
+  "completedAt": "2026-12-28T14:01:58.881Z"
+}

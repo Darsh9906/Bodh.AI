@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-28T15:02:09.964Z",
+  "simulated": false,
+  "results": [
+    {
+      "language": "Bengali",
+      "code": "bn-IN",
+      "checks": [
+        "Sarvam Translate returned target script",
+        "Bulbul returned WAV",
+        "Saaras returned nonempty transcript",
+        "Sarvam 105B returned target script"
+      ]
+    },
+    {
+      "language": "Tamil",
+      "code": "ta-IN",
+      "checks": [
+        "Sarvam Translate returned target script",
+        "Bulbul returned WAV",
+        "Saaras returned nonempty transcript",
+        "Sarvam 105B returned target script"
+      ]
+    }
+  ]
+}

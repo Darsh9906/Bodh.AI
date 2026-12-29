@@ -1,5 +1,5 @@
 export type Confidence = "very-confident" | "somewhat-confident" | "unsure" | "dont-know";
-export type LanguageCode = "unknown" | "en-IN" | "hi-IN" | "gu-IN";
+export type LanguageCode = "unknown" | "en-IN" | "hi-IN" | "gu-IN" | "bn-IN" | "ta-IN";
 export type RecorderStatus = "idle" | "requesting" | "recording" | "stopping" | "ready" | "error";
 export type TranscriptionStatus = "idle" | "processing" | "success" | "error";
 
@@ -21,7 +21,9 @@ export interface VivaQuestion {
   difficulty: "Beginner" | "Intermediate" | "Advanced";
   prompt: string;
   source: "static" | "generated";
+  sourceReferences?: string[];
   focusConceptId?: ConceptId;
+  baseQuestionId?: string;
 }
 
 export interface ReviewedAnswer {
@@ -39,14 +41,14 @@ export interface ReviewedAnswer {
 export type ConceptId = "purpose" | "loss" | "chain-rule" | "backward-flow" | "updates";
 export type Classification = "correct" | "mostly_correct" | "partial" | "minimal" | "missing" | "incorrect";
 export interface ConceptEvaluation {
-  conceptId: ConceptId; classification: Classification; studentEvidence: string | null;
+  conceptId: string; classification: Classification; studentEvidence: string | null;
   explanation: string; missingUnderstanding: string | null; misconception: string | null;
   referenceEvidence: string | null; needsReview: boolean;
 }
 export interface ScoredConcept extends ConceptEvaluation { name: string; maximumMarks: number; earnedMarks: number; isMisconception: boolean }
 export interface AnswerEvaluation {
   id: string; questionId: string; evaluatedAt: string; model: "sarvam-105b";
-  rubricVersion: "backpropagation-v2" | "backpropagation-v3"; score: number; concepts: ScoredConcept[];
+  rubricVersion: "backpropagation-v2" | "backpropagation-v3" | "generated-v1"; score: number; concepts: ScoredConcept[];
   strengths: string[]; knowledgeGaps: string[]; misconceptions: string[];
   overallFeedback: string; suggestedFollowUpQuestion: string;
 }

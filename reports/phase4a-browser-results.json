@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-27T16:13:51.733Z",
+  "checks": [
+    "Study page has notes and bounded configuration controls",
+    "Question 1: real browser recording, Saaras transcription, saved draft recovery, generated-rubric evaluation",
+    "Question 2: real browser recording, Saaras transcription, saved draft recovery, generated-rubric evaluation",
+    "Question 3: real browser recording, Saaras transcription, saved draft recovery, generated-rubric evaluation",
+    "Three-question completion, average and reload recovery",
+    "Responsive summary and no browser exceptions"
+  ],
+  "exceptions": [],
+  "requests": 3,
+  "microphone": "Chrome fake device fed real Bulbul question WAV; not a human student"
+}

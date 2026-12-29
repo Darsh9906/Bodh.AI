@@ -100,7 +100,7 @@ test("normalizes MediaRecorder MIME parameters without changing audio bytes", as
   assert.equal((await response.json()).data.languageCode, null);
 });
 
-for (const [language, mode] of [["unknown", "codemix"], ["hi-IN", "codemix"], ["gu-IN", "codemix"], ["en-IN", "transcribe"]]) {
+for (const [language, mode] of [["unknown", "codemix"], ["hi-IN", "codemix"], ["gu-IN", "codemix"], ["bn-IN", "codemix"], ["ta-IN", "codemix"], ["en-IN", "transcribe"]]) {
   test(`sends verified multipart contract for ${language}`, async () => {
     process.env.SARVAM_API_KEY = "test-secret-never-return";
     globalThis.fetch = async (url, options) => {

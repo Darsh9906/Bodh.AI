@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-12-28T14:52:19.490Z",
+  "simulated": false,
+  "checks": [
+    "Real initial Sarvam assessment stored in study session",
+    "Real grounded Teach Me lesson with source quote",
+    "Real Sarvam Translate Hindi explanation",
+    "Real Bulbul explanation WAV",
+    "Real differently worded follow-up generated and frozen",
+    "Real follow-up assessment under compatible rubric",
+    "Duplicate follow-up request recovered without new generation"
+  ],
+  "sessionId": "207b33ff-b5c6-4576-bf51-9c30bbc37fc7",
+  "first": {
+    "score": 25,
+    "weakest": "Root Sugar Demand Rationale"
+  },
+  "audioBytes": 1759250,
+  "second": {
+    "score": 100,
+    "comparableCriteria": true
+  },
+  "completedAt": "2026-12-28T14:52:21.579Z"
+}

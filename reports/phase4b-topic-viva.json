@@ -1,0 +1,43 @@
+{
+  "status": 200,
+  "data": {
+    "id": "cfa28d50-42c5-4255-9c8b-604e5fce80d9",
+    "expiresAt": 1798553177278,
+    "language": "en-IN",
+    "questions": [
+      {
+        "id": "gen-ee1336ed-944b-487b-980d-b931af2ff4c3-1",
+        "subject": "Biology",
+        "topic": "Plant transport and photosynthesis",
+        "difficulty": "Intermediate",
+        "prompt": "Explain the source-sink relationship between photosynthesis and plant transport, and how disruption in one system affects the other.",
+        "source": "generated",
+        "sourceReferences": [
+          "AI-generated reference material (reviewed)"
+        ]
+      },
+      {
+        "id": "gen-ee1336ed-944b-487b-980d-b931af2ff4c3-2",
+        "subject": "Biology",
+        "topic": "Plant transport and photosynthesis",
+        "difficulty": "Intermediate",
+        "prompt": "Describe the mechanisms of the light-dependent reactions and the pressure-flow hypothesis in phloem transport, and explain how they differ in location and energy use.",
+        "source": "generated",
+        "sourceReferences": [
+          "AI-generated reference material (reviewed)"
+        ]
+      },
+      {
+        "id": "gen-ee1336ed-944b-487b-980d-b931af2ff4c3-3",
+        "subject": "Biology",
+        "topic": "Plant transport and photosynthesis",
+        "difficulty": "Intermediate",
+        "prompt": "Identify a common misconception about plant gas exchange or vascular transport, and explain why it is incorrect based on the actual processes described.",
+        "source": "generated",
+        "sourceReferences": [
+          "AI-generated reference material (reviewed)"
+        ]
+      }
+    ]
+  }
+}

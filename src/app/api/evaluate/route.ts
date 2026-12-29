@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { evaluateAnswer, EvaluationError } from "@/lib/evaluation";
 import { evaluationRequestSchema } from "@/lib/evaluation-schema";
+import { resolveStudyQuestion, readStudySession, updateStudySession } from "@/lib/study-store";
 import { getQuestion } from "@/lib/questions";
 import type { EvaluationResponse } from "@/types/viva";
 
@@ -39,14 +40,31 @@ export async function POST(request: Request) {
     catch { throw new EvaluationError("INVALID_REQUEST", "The evaluation request is not valid JSON.", 400); }
     const parsed = evaluationRequestSchema.safeParse(body);
     if (!parsed.success) throw new EvaluationError("INVALID_REQUEST", "Provide a supported question and a non-empty answer of at most 12,000 characters.", 400);
-    const question = getQuestion(parsed.data.questionId)!;
+    let question = getQuestion(parsed.data.questionId);
+    if (!question) {
+      try { question = (await resolveStudyQuestion(parsed.data.questionId, request.headers.get("x-study-token") ?? "")).question; }
+      catch { throw new EvaluationError("INVALID_REQUEST", "Session unavailable or question access denied.", 403); }
+    }
     fingerprint = createHash("sha256").update(JSON.stringify(parsed.data)).digest("hex");
+    const studyToken = request.headers.get("x-study-token");
+    if (question.source === "generated" && studyToken) {
+      const existing = (await readStudySession(studyToken)).assessments?.[parsed.data.questionId];
+      if (existing?.transcriptHash === fingerprint) return json({ data: existing.evaluation });
+    }
     if (inFlight.has(fingerprint)) { fingerprint = undefined; throw new EvaluationError("RATE_LIMIT", "This answer is already being evaluated. Wait for the current request.", 409); }
     if (Date.now() - windowStart >= 60_000) { windowStart = Date.now(); requests = 0; }
     if (requests >= 12 || inFlight.size >= 3) { fingerprint = undefined; throw new EvaluationError("RATE_LIMIT", "Evaluation is busy. Wait a minute and retry.", 429); }
     requests++;
     inFlight.add(fingerprint);
-    return json({ data: await evaluateAnswer(question, parsed.data.transcript, request.signal) });
+    const evaluation = await evaluateAnswer(question, parsed.data.transcript, request.signal);
+    if (question.source === "generated" && studyToken) {
+      const hash = fingerprint;
+      await updateStudySession(studyToken, session => {
+        session.assessments ??= {};
+        session.assessments[question.id] = { transcriptHash: hash!, evaluation };
+      });
+    }
+    return json({ data: evaluation });
   } catch (error) {
     if (error instanceof EvaluationError) return json({ error: { code: error.code, message: error.message } }, error.status);
     return json({ error: { code: "SERVER_ERROR", message: "Evaluation could not be completed. Your answer has not been changed." } }, 500);

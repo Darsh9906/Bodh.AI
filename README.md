@@ -1,8 +1,28 @@
-﻿# Bodh-AI / Samjha? — Phase 2
+﻿# Bodh-AI — Phase 2
 
 **Don't just study. Prove you understood.**
 
+Bodh-AI turns reviewed notes, PDFs, images, or AI-generated reference material into a multilingual practice viva. It generates source-linked questions and fixed rubrics, transcribes spoken answers with Saaras, evaluates concepts with Sarvam 105B, speaks questions with Bulbul, and offers Teach Me, translation, follow-up practice, and browser-local learning analytics. Start at `/study`; `/viva/session` remains a one-question backpropagation demo. See [the final-day audit](FINAL_DAY_AUDIT.md) for verification and deployment limits.
+
+Phase 3 adds a Sarvam Bulbul voice examiner using the existing server-only key. Select English, Gujarati or Hindi, then **Listen to question**. Pause, resume and replay reuse cached audio. Optional automatic playback starts after checking the opt-in box. Starting the microphone stops examiner audio. Auto detect applies to the answer and uses English for the question. See [the Phase 3 report](PHASE3_REPORT.md).
+
+To verify real TTS (up to three paid generations), start production on port 3001, then run `node tests/live-speech.mjs --live`. Sanitized results go to `reports/phase3-live-results.json`; real WAV clips go to ignored `.verification/`. API failures never receive substitute audio.
+
 A multilingual practice viva for the Sarvam Year-End Hackathon, **Learn a New Skill** track. Phase 1 contains one intentional static question about backpropagation, real microphone recording, Sarvam speech-to-text, an editable transcript, and local saving of the reviewed answer. Phase 2 adds Sarvam 105B concept evaluation, deterministic scores, confidence reflection, and local attempt history. See [the Phase 2 implementation report](PHASE2_REPORT.md).
+
+## Phase 5: adaptive learning
+
+After a generated viva answer is evaluated, open **Teach me** to see a simple explanation, a real-life example, a hint, and an exact excerpt from the reviewed study material. Hindi and Gujarati explanations use Sarvam Translate; **Listen to explanation** uses Bulbul. **Reassess with new wording** creates one follow-up focused on the lowest-scoring criterion. It keeps the original two-criterion, 100-mark rubric, so scores are comparable. Follow-up attempts are labelled assisted because the student has seen feedback. The original independent assessment is retained separately. The follow-up ends the loop; it cannot generate another follow-up.
+
+See [the Phase 5 report](PHASE5_REPORT.md) for verification and live-provider limits.
+
+## Phase 4: study material to viva
+
+Open `/study` to paste notes, upload a PDF/PNG/JPEG, or create AI-generated reference material from a subject and topic. Review and correct the material, then choose difficulty, examination language, and 3, 5, or 10 questions. Generated questions have source references and fixed marking criteria. The viva at `/viva/study` supports spoken questions, microphone answers, transcription, evaluation, per-question progress, and a final average. The original backpropagation demo remains at `/viva/session`.
+
+Document extraction uses Sarvam Document AI Parse asynchronously. Uploads are limited to 8 MiB and PDFs to 10 pages. Extraction can be resumed in the same browser tab. Study sessions expire after 24 hours; their access token is kept in tab session storage. Notes and documents are sent to Sarvam for processing, so avoid sensitive material. Generated reference material may contain errors and must be reviewed before use.
+
+Phase 4 verification: `npm run typecheck`, `npm run lint`, `npm test` (89 passing), and `npm run build`. The [Phase 4 report](PHASE4_REPORT.md) records live provider and browser checks, including limitations.
 
 ## Run locally
 
@@ -135,7 +155,7 @@ Audio is held in browser memory for playback and in server memory for the reques
 
 Reviewed text, question, confidence, selected/detected language, duration, and save timestamp are stored under `samjha:reviewed-answer:v1` in localStorage. This is one answer per browser profile, not an account or database. It is not encrypted and is visible to other users of that browser profile. Re-recording clears it; browser site-data clearing also removes it.
 
-- One static question with evaluation and scoring; no material upload, authentication, database, analytics, or payments.
+- The quick demo has one static question. The study workflow supports generated questions, document extraction and browser-local analytics. There is no authentication, shared database or payments.
 - Uploads are limited to WAV, MP3, M4A/MP4 audio, WebM, OGG, and FLAC, and must be decodable by the browser to verify duration. Browser codec support varies.
 - The server independently verifies WAV duration. For compressed audio it checks size/type/container and client duration; Sarvam performs final decoding and enforces its own 30-second limit. A tampered client can bypass the stricter 25-second duration for compressed containers.
 - Auto-stop can be affected by device suspension. Recordings also stop when the tab becomes hidden, and over-limit recordings are rejected rather than sent.

@@ -1,0 +1,61 @@
+{
+  "startedAt": "2026-12-28T13:59:27.453Z",
+  "simulated": false,
+  "checks": [
+    "Real asynchronous Parse submission accepted",
+    "Unauthenticated polling denied",
+    "Real page-level extraction retrieved through authenticated results route",
+    "Real viva generated from extracted notes with frozen rubrics"
+  ],
+  "submission": {
+    "status": 202,
+    "body": {
+      "status": "pending",
+      "filename": "biology-notes.pdf"
+    }
+  },
+  "terminalStatus": {
+    "status": "completed",
+    "filename": "biology-notes.pdf"
+  },
+  "pages": [
+    {
+      "page": 1,
+      "characters": 299,
+      "status": "completed"
+    },
+    {
+      "page": 2,
+      "characters": 288,
+      "status": "completed"
+    },
+    {
+      "page": 3,
+      "characters": 301,
+      "status": "completed"
+    },
+    {
+      "page": 4,
+      "characters": 292,
+      "status": "completed"
+    },
+    {
+      "page": 5,
+      "characters": 303,
+      "status": "completed"
+    }
+  ],
+  "sourceReferences": [
+    [
+      "biology-notes.pdf · Page 3 (reviewed notes)",
+      "biology-notes.pdf · Page 2 (reviewed notes)"
+    ],
+    [
+      "biology-notes.pdf · Page 4 (reviewed notes)"
+    ],
+    [
+      "biology-notes.pdf · Page 5 (reviewed notes)"
+    ]
+  ],
+  "completedAt": "2026-12-28T13:59:39.549Z"
+}

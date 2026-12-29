@@ -36,7 +36,9 @@ export async function evaluateAnswer(question: VivaQuestion, transcript: string,
   if (transcript.length <= 2000) quotes.push(transcript);
   if (!quotes.length) quotes.push(transcript.slice(0, 1500));
   const rubric = rubricFor(question);
+  const resultSchema = modelEvaluationSchema.extend({ concepts: z.array(conceptEvaluationSchema).length(rubric.length) });
   const outputSchema = modelEvaluationSchema.extend({ concepts: z.array(conceptEvaluationSchema.extend({
+    conceptId: z.enum(rubric.map(r => r.conceptId)),
     studentEvidence: z.enum([...new Set(quotes)]).nullable(),
     referenceEvidence: z.enum(rubric.map(r => r.referenceExplanation)).nullable(),
   })).length(rubric.length) });
@@ -50,7 +52,7 @@ export async function evaluateAnswer(question: VivaQuestion, transcript: string,
       body: JSON.stringify({
         model: "sarvam-105b", temperature: 0, reasoning_effort: null, max_tokens: 6000,
         messages: [
-          { role: "system", content: SYSTEM_PROMPT + "\n" + GRADING_DECISION_RULES + " Choose studentEvidence from the exact answer excerpts allowed by the schema. Trusted question, classification definitions and fixed rubric: " + JSON.stringify({ question: question.prompt, classificationDefinitions: CLASSIFICATION_GUIDANCE, rubric }) + (attempt > 0 ? " This is the final validation retry. Check every quote character-for-character against its source. Use null for absent evidence. Return exactly the five specified IDs once each." : "") },
+          { role: "system", content: SYSTEM_PROMPT + "\n" + GRADING_DECISION_RULES + " Choose studentEvidence from the exact answer excerpts allowed by the schema. Trusted question, classification definitions and fixed rubric: " + JSON.stringify({ question: "canonicalQuestion" in question ? question.canonicalQuestion : question.prompt, classificationDefinitions: CLASSIFICATION_GUIDANCE, rubric }) + (attempt > 0 ? " This is the final validation retry. Check every quote character-for-character against its source. Use null for absent evidence. Return exactly the specified criterion IDs once each." : "") },
           { role: "user", content: JSON.stringify({ studentAnswer: transcript }) },
         ],
         response_format: { type: "json_schema", json_schema: { name: "concept_evaluation", strict: true, schema: z.toJSONSchema(outputSchema) } },
@@ -72,7 +74,7 @@ export async function evaluateAnswer(question: VivaQuestion, transcript: string,
       const choice = envelope.choices[0];
       if (choice.finish_reason !== "stop" || choice.message.refusal) throw new Error("incomplete");
       // Only the final structured content is consumed. No provider reasoning is returned or logged.
-      content = modelEvaluationSchema.parse(JSON.parse(choice.message.content));
+      content = resultSchema.parse(JSON.parse(choice.message.content));
       if (!validateEvidence(content.concepts, question, transcript)) throw new Error("ungrounded");
     } catch {
       if (attempt === 0 && !combinedSignal.aborted) continue;
@@ -80,7 +82,7 @@ export async function evaluateAnswer(question: VivaQuestion, transcript: string,
     }
     const order = rubricFor(question).map(item => item.conceptId);
     const concepts = [...content.concepts].sort((a, b) => order.indexOf(a.conceptId) - order.indexOf(b.conceptId));
-    return { id: crypto.randomUUID(), questionId: question.id, evaluatedAt: new Date().toISOString(), model: "sarvam-105b", rubricVersion: RUBRIC_VERSION, ...content, ...scoreConcepts(concepts, rubricFor(question)) };
+    return { id: crypto.randomUUID(), questionId: question.id, evaluatedAt: new Date().toISOString(), model: "sarvam-105b", rubricVersion: question.source === "generated" ? "generated-v1" : RUBRIC_VERSION, ...content, ...scoreConcepts(concepts, rubricFor(question)) };
     }
     throw new EvaluationError("EVALUATION_FAILED", "The evaluation could not be verified. Please retry.", 502);
   } catch (error) {

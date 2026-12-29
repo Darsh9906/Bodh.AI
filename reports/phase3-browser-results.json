@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-27T15:49:41.459Z",
+  "checks": [
+    "No automatic generation before interaction",
+    "Real WAV decoding, listen, pause, resume and replay; one request",
+    "Starting microphone stops examiner and disables playback",
+    "Gujarati displayed question and real audio",
+    "Opt-in automatic Hindi playback after language change",
+    "Browser permission rejection is recoverable without new API calls",
+    "No horizontal overflow at 320, 390, 768 and 1440 pixels"
+  ],
+  "requests": 3,
+  "exceptions": []
+}

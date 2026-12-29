@@ -1,0 +1,45 @@
+{
+  "startedAt": "2026-12-27T15:45:59.757Z",
+  "base": "http://localhost:3001",
+  "simulated": false,
+  "runs": [
+    {
+      "language": "en-IN",
+      "status": 200,
+      "durationMs": 2315,
+      "model": "bulbul:v4-flash",
+      "sampleRate": 24000,
+      "audioSeconds": 4.860791666666667,
+      "bytes": 233362,
+      "sha256": "854f5add8836cc0fbdf1d6f6cc70e239bd16dc5b8f525901705d2809cb839520",
+      "repeatMs": 10,
+      "repeatIdentical": true
+    },
+    {
+      "language": "gu-IN",
+      "status": 200,
+      "durationMs": 1669,
+      "model": "bulbul:v4-flash",
+      "sampleRate": 24000,
+      "audioSeconds": 6.61325,
+      "bytes": 317480,
+      "sha256": "ec5e6e13c7c0503280e0df789589e88ce08c7ba427366d7664229826191668ca",
+      "repeatMs": 6,
+      "repeatIdentical": true
+    },
+    {
+      "language": "hi-IN",
+      "status": 200,
+      "durationMs": 1599,
+      "model": "bulbul:v4-flash",
+      "sampleRate": 24000,
+      "audioSeconds": 5.872,
+      "bytes": 281900,
+      "sha256": "a7f1fe49559b981be1260385a1d164f8649d469cfcbe70811562513a4faa4357",
+      "repeatMs": 5,
+      "repeatIdentical": true
+    }
+  ],
+  "unsupportedLanguageRejected": true,
+  "completedAt": "2026-12-27T15:46:05.380Z"
+}

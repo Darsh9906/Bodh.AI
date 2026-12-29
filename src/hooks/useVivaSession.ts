@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ANSWER_STORAGE_KEY, QUESTION } from "@/lib/constants";
 import { getQuestion } from "@/lib/questions";
+import { reviewedAnswerSchema } from "@/lib/validation";
 import { answerEvaluationSchema } from "@/lib/evaluation-schema";
 import { clearAttempts, persistAttempt, readAttempts, readLegacyDraft } from "@/lib/attempt-storage";
 import type { AudioRecording, Confidence, EvaluatedAttempt, EvaluationStatus, LanguageCode, TranscriptionResponse, TranscriptionStatus, VivaError, VivaQuestion } from "@/types/viva";
 
-export function useVivaSession() {
-  const [question, setQuestion] = useState<VivaQuestion>(QUESTION);
-  const [assisted, setAssisted] = useState(false);
+export interface GeneratedContext { question: VivaQuestion; token: string; language: Exclude<LanguageCode, "unknown"> }
+export function useVivaSession(generated?: GeneratedContext) {
+  const [question, setQuestion] = useState<VivaQuestion>(generated?.question ?? QUESTION);
+  const [assisted, setAssisted] = useState(!!generated?.question.baseQuestionId);
   const [draftSaved, setDraftSaved] = useState(false);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
-  const [language, setLanguage] = useState<LanguageCode>("unknown");
+  const [language, setLanguage] = useState<LanguageCode>(generated?.language ?? "unknown");
   const [transcript, setTranscript] = useState("");
   const [originalTranscript, setOriginalTranscript] = useState<string | null>(null);
   const [detectedLanguage, setDetectedLanguage] = useState<string | null>(null);
@@ -45,10 +47,15 @@ export function useVivaSession() {
       try {
         const attempts = readAttempts(localStorage);
         setHistory(attempts);
-        const last = attempts.at(-1);
-        const draft = readLegacyDraft(localStorage);
+        const last = attempts.filter(a => a.questionId === (generated?.question.id ?? QUESTION.id)).at(-1);
+        const draft = generated ? (() => {
+          const raw = sessionStorage.getItem(`bodh-ai:draft:${generated.question.id}`);
+          if (!raw) return null;
+          const parsed = reviewedAnswerSchema.safeParse(JSON.parse(raw));
+          return parsed.success && parsed.data.questionId === generated.question.id ? parsed.data : null;
+        })() : readLegacyDraft(localStorage);
         if (last && (!draft || last.evaluation.evaluatedAt >= draft.savedAt)) {
-          setQuestion(getQuestion(last.questionId)!); setAttempt(last);
+          setQuestion(generated?.question ?? getQuestion(last.questionId)!); setAttempt(last);
           setAssisted(last.assisted); setConfidence(last.confidence); setLanguage(last.selectedLanguage);
           setTranscript(last.transcript); setOriginalTranscript(last.originalTranscript);
           setDetectedLanguage(last.detectedLanguage); setDuration(last.durationSeconds);
@@ -67,7 +74,7 @@ export function useVivaSession() {
       setRestored(true);
     });
     return () => { active = false; cancelRequests(); };
-  }, [cancelRequests]);
+  }, [cancelRequests, generated]);
 
   const transcribe = useCallback(async (recording: AudioRecording) => {
     if (request.current) return;
@@ -106,7 +113,7 @@ export function useVivaSession() {
       const attempts = persistAttempt(localStorage, value);
       setHistory(attempts); setStorageError(null);
       // A successfully persisted evaluation supersedes a Phase 1 draft.
-      try { localStorage.removeItem(ANSWER_STORAGE_KEY); } catch { /* Evaluation is already safely saved. */ }
+      try { if (generated) sessionStorage.removeItem(`bodh-ai:draft:${question.id}`); else localStorage.removeItem(ANSWER_STORAGE_KEY); } catch { /* Evaluation is already safely saved. */ }
     } catch (cause) {
       setStorageError(cause instanceof Error && cause.message.startsWith("This browser already") ? cause.message
         : "Your evaluation succeeded, but this browser could not save it. Allow site storage and use Retry saving. Keep this page open to retain your feedback.");
@@ -123,13 +130,13 @@ export function useVivaSession() {
     setEvaluationStatus("processing"); setEvaluationError(null);
     try {
       // Confidence, language labels and original audio are intentionally excluded.
-      const response = await fetch("/api/evaluate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ questionId: question.id, transcript }), signal: controller.signal });
+      const response = await fetch("/api/evaluate", { method: "POST", headers: { "Content-Type": "application/json", ...(generated ? { "x-study-token": generated.token } : {}) }, body: JSON.stringify({ questionId: question.id, transcript }), signal: controller.signal });
       const payload = await response.json();
       if (evaluationRequest.current !== controller) return;
       if (payload.error) { setEvaluationError(payload.error); setEvaluationStatus("error"); return; }
       const parsed = answerEvaluationSchema.safeParse(payload.data);
       if (!response.ok || !parsed.success || parsed.data.questionId !== question.id) throw new Error("response");
-      const completed: EvaluatedAttempt = { version: 2, subject: question.subject, topic: question.topic, assisted, questionId: question.id, originalTranscript, transcript, confidence, selectedLanguage: language, detectedLanguage, durationSeconds: duration, evaluation: parsed.data };
+      const completed: EvaluatedAttempt = { version: 2, subject: question.subject, topic: question.topic, assisted: assisted || !!generated?.question.baseQuestionId, questionId: question.id, originalTranscript, transcript, confidence, selectedLanguage: language, detectedLanguage, durationSeconds: duration, evaluation: parsed.data };
       setAttempt(completed); setEvaluationStatus("success");
       saveAttempt(completed);
     } catch {
@@ -152,11 +159,11 @@ export function useVivaSession() {
 
   function reset(nextQuestion: VivaQuestion = question) {
     cancelRequests();
-    setDraftSaved(false); setAssisted(history.length > 0 || !!attempt);
+    setDraftSaved(false); setAssisted(!!generated?.question.baseQuestionId || history.some(a => a.questionId === nextQuestion.id) || !!attempt);
     setQuestion(nextQuestion); setTranscript(""); setOriginalTranscript(null);
     setDetectedLanguage(null); setAttempt(null); setStatus("idle"); setError(null);
     setEvaluationStatus("idle"); setEvaluationError(null); setDuration(0); setConfidence(null);
-    try { localStorage.removeItem(ANSWER_STORAGE_KEY); } catch { /* Storage does not block a new recording. */ }
+    try { if (generated) sessionStorage.removeItem(`bodh-ai:draft:${question.id}`); else localStorage.removeItem(ANSWER_STORAGE_KEY); } catch { /* Storage does not block a new recording. */ }
   }
 
   function clearHistory() {
@@ -167,7 +174,7 @@ export function useVivaSession() {
   function save() {
     if (!confidence || !transcript.trim()) return;
     try {
-      localStorage.setItem(ANSWER_STORAGE_KEY, JSON.stringify({ version: 1, questionId: question.id, question: question.prompt, confidence, selectedLanguage: language, detectedLanguage, transcript, durationSeconds: duration, savedAt: new Date().toISOString() }));
+      (generated ? sessionStorage : localStorage).setItem(generated ? `bodh-ai:draft:${question.id}` : ANSWER_STORAGE_KEY, JSON.stringify({ version: 1, questionId: question.id, question: question.prompt, confidence, selectedLanguage: language, detectedLanguage, transcript, durationSeconds: duration, savedAt: new Date().toISOString() }));
       setDraftSaved(true); setStorageError(null);
     } catch { setStorageError("Your answer could not be saved. Allow browser storage and try again."); }
   }

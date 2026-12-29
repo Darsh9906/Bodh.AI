@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-27T16:05:54.700Z",
+  "simulated": false,
+  "checks": [
+    "Real 105B generation, three public questions without rubrics",
+    "Identical request recovers same session",
+    "Generated evaluation requires session access",
+    "Real Bulbul generated-question WAV",
+    "Real Saaras transcription of generated question audio (not a student recording)"
+  ],
+  "sessionId": "b3f81825-4253-455b-ac84-f404ce28d1e9",
+  "questions": [
+    {
+      "id": "gen-86096525-9dc6-446a-9063-e8de77299496-1",
+      "subject": "Biology",
+      "topic": "Plant transport and photosynthesis",
+      "difficulty": "Intermediate",
+      "prompt": "What is the primary function of phloem in plants, and how does it differ from xylem transport?",
+      "source": "generated"
+    },
+    {
+      "id": "gen-86096525-9dc6-446a-9063-e8de77299496-2",
+      "subject": "Biology",
+      "topic": "Plant transport and photosynthesis",
+      "difficulty": "Intermediate",
+      "prompt": "What is the primary function of stomata in leaves, and what trade-off do they present for the plant?",
+      "source": "generated"
+    },
+    {
+      "id": "gen-86096525-9dc6-446a-9063-e8de77299496-3",
+      "subject": "Biology",
+      "topic": "Plant transport and photosynthesis",
+      "difficulty": "Intermediate",
+      "prompt": "How does the rate of photosynthesis respond to increasing light intensity when other factors are not limiting, and what experimental principle ensures valid interpretation of such a study?",
+      "source": "generated"
+    }
+  ],
+  "speechBytes": 318304,
+  "transcribedQuestion": "What is the primary function of phloem in plants, and how does it differ from xylem transport?",
+  "evaluations": [],
+  "failure": "{\"error\":{\"code\":\"EVALUATION_FAILED\",\"message\":\"The evaluation could not be verified against your answer. No score was saved. Please try again.\"}}\n\n502 !== 200\n",
+  "completedAt": "2026-12-27T16:06:23.105Z"
+}

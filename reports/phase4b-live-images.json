@@ -1,0 +1,18 @@
+{
+  "simulated": false,
+  "fixture": "Printed text rasterized locally, not human handwriting",
+  "checks": [
+    {
+      "extension": "png",
+      "status": "completed",
+      "pages": 1,
+      "characters": 329
+    },
+    {
+      "extension": "jpg",
+      "status": "completed",
+      "pages": 1,
+      "characters": 329
+    }
+  ]
+}

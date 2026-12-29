@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { AUDIO_MIME_TYPES, DURATION_TOLERANCE_SECONDS, MAX_AUDIO_BYTES, MAX_RECORDING_SECONDS, MAX_TRANSCRIPT_LENGTH } from "@/lib/constants";
 
-export const languageSchema = z.enum(["unknown", "en-IN", "hi-IN", "gu-IN"]);
+export const languageSchema = z.enum(["unknown", "en-IN", "hi-IN", "gu-IN", "bn-IN", "ta-IN"]);
 export const durationSchema = z.number().finite().positive().max(MAX_RECORDING_SECONDS + DURATION_TOLERANCE_SECONDS);
 export const transcriptionFieldsSchema = z.object({
   language: languageSchema,

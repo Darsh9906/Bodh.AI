@@ -1,21 +1,22 @@
 import { z } from "zod";
 import { MULTIPLIERS } from "@/lib/scoring";
 import { MAX_TRANSCRIPT_LENGTH } from "@/lib/constants";
+import { generatedId } from "@/lib/study-schema";
 import { getQuestion } from "@/lib/questions";
 import { durationSchema, languageSchema } from "@/lib/validation";
 export const conceptIdSchema = z.enum(["purpose", "loss", "chain-rule", "backward-flow", "updates"]);
 export const exactTranscriptSchema = z.string().min(1).max(MAX_TRANSCRIPT_LENGTH).refine(value => value.trim().length > 0);
-export const questionIdSchema = z.string().max(100).refine(id => getQuestion(id) !== null);
+export const questionIdSchema = z.string().max(100).refine(id => getQuestion(id) !== null || generatedId.test(id));
 export const evaluationRequestSchema = z.strictObject({ questionId: questionIdSchema, transcript: exactTranscriptSchema });
 const text = z.string().min(1).max(2000);
-export const conceptEvaluationSchema = z.strictObject({ conceptId: conceptIdSchema, classification: z.enum(["correct", "mostly_correct", "partial", "minimal", "missing", "incorrect"]), studentEvidence: text.nullable(), explanation: text, missingUnderstanding: text.nullable(), misconception: text.nullable(), referenceEvidence: text.nullable(), needsReview: z.boolean() });
+export const conceptEvaluationSchema = z.strictObject({ conceptId: z.union([conceptIdSchema, z.string().regex(/^criterion-[1-5]$/)]), classification: z.enum(["correct", "mostly_correct", "partial", "minimal", "missing", "incorrect"]), studentEvidence: text.nullable(), explanation: text, missingUnderstanding: text.nullable(), misconception: text.nullable(), referenceEvidence: text.nullable(), needsReview: z.boolean() });
 const feedback = { strengths: z.array(text).max(10), knowledgeGaps: z.array(text).max(10), misconceptions: z.array(text).max(10), overallFeedback: text, suggestedFollowUpQuestion: text };
 export const modelEvaluationSchema = z.strictObject({ concepts: z.array(conceptEvaluationSchema).length(5), ...feedback });
-export const answerEvaluationSchema = z.strictObject({ id: z.uuid(), questionId: questionIdSchema, evaluatedAt: z.iso.datetime(), model: z.literal("sarvam-105b"), rubricVersion: z.enum(["backpropagation-v2", "backpropagation-v3"]), score: z.number().min(0).max(100), concepts: z.array(conceptEvaluationSchema.extend({ name: text, maximumMarks: z.number().positive(), earnedMarks: z.number().nonnegative(), isMisconception: z.boolean() })).length(5), ...feedback }).refine(result => {
-  if (new Set(result.concepts.map(c => c.conceptId)).size !== 5) return false;
+export const answerEvaluationSchema = z.strictObject({ id: z.uuid(), questionId: questionIdSchema, evaluatedAt: z.iso.datetime(), model: z.literal("sarvam-105b"), rubricVersion: z.enum(["backpropagation-v2", "backpropagation-v3", "generated-v1"]), score: z.number().min(0).max(100), concepts: z.array(conceptEvaluationSchema.extend({ name: text, maximumMarks: z.number().positive(), earnedMarks: z.number().nonnegative(), isMisconception: z.boolean() })).min(2).max(5), ...feedback }).refine(result => {
+  if (new Set(result.concepts.map(c => c.conceptId)).size !== result.concepts.length || (result.rubricVersion !== "generated-v1" && result.concepts.length !== 5)) return false;
   const total = result.concepts.reduce((sum, c) => sum + c.maximumMarks, 0);
   const earned = result.concepts.reduce((sum, c) => sum + c.earnedMarks, 0);
-  return Math.abs(result.score - earned / total * 100) < 1e-8 && result.concepts.every(c => c.earnedMarks === c.maximumMarks * MULTIPLIERS[c.classification] && c.isMisconception === (c.classification === "incorrect" || c.misconception !== null));
+  return total === 100 && Math.abs(result.score - earned / total * 100) < 1e-8 && result.concepts.every(c => c.earnedMarks === c.maximumMarks * MULTIPLIERS[c.classification] && c.isMisconception === (c.classification === "incorrect" || c.misconception !== null));
 });
 export const evaluatedAttemptSchema = z.strictObject({ version: z.literal(2), originalTranscript: z.string().max(MAX_TRANSCRIPT_LENGTH).nullable(), transcript: exactTranscriptSchema, questionId: questionIdSchema, subject: text, topic: text, assisted: z.boolean(), confidence: z.enum(["very-confident", "somewhat-confident", "unsure", "dont-know"]), selectedLanguage: languageSchema, detectedLanguage: z.string().max(100).nullable(), durationSeconds: durationSchema, evaluation: answerEvaluationSchema }).refine(a => a.questionId === a.evaluation.questionId);
 export const attemptHistorySchema = z.strictObject({ version: z.literal(2), attempts: z.array(evaluatedAttemptSchema).max(50) });

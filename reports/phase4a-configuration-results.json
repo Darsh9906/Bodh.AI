@@ -1,0 +1,59 @@
+[
+  {
+    "count": 5,
+    "language": "gu-IN",
+    "status": 200,
+    "durationMs": 3569,
+    "questions": [
+      {
+        "id": "gen-ce2a22df-97f6-4003-8ea0-8405eba5a945-1",
+        "subject": "Biology",
+        "topic": "Plant transport and photosynthesis",
+        "difficulty": "Intermediate",
+        "prompt": "... gu-IN ...",
+        "source": "generated"
+      },
+      {
+        "id": "gen-ce2a22df-97f6-4003-8ea0-8405eba5a945-2",
+        "subject": "Biology",
+        "topic": "Plant transport and photosynthesis",
+        "difficulty": "Intermediate",
+        "prompt": "ગુજરાતીમાં, પ્રકાશસંશ્લેષણમાં પ્રકાશની ભૂમિકા શું છે અને તે ગ્લુકોઝનો ઘટક છે કે નહીં તે સમજાવો.",
+        "source": "generated"
+      },
+      {
+        "id": "gen-ce2a22df-97f6-4003-8ea0-8405eba5a945-3",
+        "subject": "Biology",
+        "topic": "Plant transport and photosynthesis",
+        "difficulty": "Intermediate",
+        "prompt": "ગુજરાતીમાં, મૂળના વાળના કોષો પાણીના શોષણમાં કેવી રીતે મદદ કરે છે અને પાણી ઝાયલેમ દ્વારા પાંદડા સુધી કેવી રીતે પહોંચે છે?",
+        "source": "generated"
+      },
+      {
+        "id": "gen-ce2a22df-97f6-4003-8ea0-8405eba5a945-4",
+        "subject": "Biology",
+        "topic": "Plant transport and photosynthesis",
+        "difficulty": "Intermediate",
+        "prompt": "ગુજરાતીમાં, સ્ટોમાટા બંધ થવાથી પાણીના નુકસાન અને કાર્બન ડાયોક્સાઇડના શોષણ પર શું અસર થાય છે?",
+        "source": "generated"
+      },
+      {
+        "id": "gen-ce2a22df-97f6-4003-8ea0-8405eba5a945-5",
+        "subject": "Biology",
+        "topic": "Plant transport and photosynthesis",
+        "difficulty": "Intermediate",
+        "prompt": "ગુજરાતીમાં, ઝાયલેમ અને ફ્લોએમ વચ્ચે શું તફાવત છે અને તેઓ કયા પદાર્થોનું પરિવહન કરે છે?",
+        "source": "generated"
+      }
+    ]
+  },
+  {
+    "count": 10,
+    "language": "hi-IN",
+    "status": 502,
+    "durationMs": 7794,
+    "error": {
+      "message": "Generation failed or timed out. Your notes are unchanged; retry manually."
+    }
+  }
+]

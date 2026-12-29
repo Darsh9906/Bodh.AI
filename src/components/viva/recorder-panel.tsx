@@ -10,6 +10,8 @@ import type { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import type { LanguageCode, TranscriptionStatus, VivaError } from "@/types/viva";
 
 interface Props {
+  examinationLanguageLocked?: boolean;
+  onAnswerPlayback?: () => void;
   recorder: ReturnType<typeof useAudioRecorder>;
   language: LanguageCode;
   onLanguageChange: (language: LanguageCode) => void;
@@ -21,7 +23,7 @@ interface Props {
   loading: boolean;
 }
 
-export function RecorderPanel({ recorder, language, onLanguageChange, hasConfidence, transcriptionStatus, transcriptionError, onTranscribe, onRerecord, loading }: Props) {
+export function RecorderPanel({ examinationLanguageLocked, onAnswerPlayback, recorder, language, onLanguageChange, hasConfidence, transcriptionStatus, transcriptionError, onTranscribe, onRerecord, loading }: Props) {
   const upload = useRef<HTMLInputElement>(null);
   const processing = transcriptionStatus === "processing";
   const success = transcriptionStatus === "success";
@@ -37,9 +39,9 @@ export function RecorderPanel({ recorder, language, onLanguageChange, hasConfide
       <div><h2 id="answer-heading" className="font-semibold">Your answer</h2><p className="mt-1 text-xs text-muted-foreground">Your words. Your language.</p></div>
       <div className="flex items-center gap-2 rounded-lg border bg-white px-3 py-2">
         <Globe2 className="size-4 text-muted-foreground" aria-hidden="true" />
-        <label htmlFor="answer-language" className="sr-only">Answer language</label>
-        <select id="answer-language" value={language} disabled={inputLocked} onChange={event => onLanguageChange(event.target.value as LanguageCode)} className="max-w-36 bg-transparent pr-2 text-sm outline-none disabled:opacity-60">
-          {LANGUAGES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        <label htmlFor="answer-language" className="sr-only">Examination and answer language</label>
+        <select id="answer-language" value={language} disabled={inputLocked || examinationLanguageLocked} onChange={event => onLanguageChange(event.target.value as LanguageCode)} className="max-w-36 bg-transparent pr-2 text-sm outline-none disabled:opacity-60">
+          {LANGUAGES.filter(option => examinationLanguageLocked || !["bn-IN", "ta-IN"].includes(option.value)).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </div>
     </div>
@@ -53,7 +55,7 @@ export function RecorderPanel({ recorder, language, onLanguageChange, hasConfide
       {!success && !recorder.recording && <AudioWaveform analyser={recorder.analyser} />}
       {!success && <div className="mt-2 flex items-center gap-2 font-mono text-xs text-muted-foreground" aria-label={`${Math.floor(recorder.duration)} seconds of 25 seconds`}><span className={recording ? "text-primary" : "text-foreground"}>{formatDuration(recorder.duration)}</span><span>/</span><span>0:25</span></div>}
       {requesting && <Button variant="ghost" className="mt-3 h-10" onClick={recorder.reset}>Cancel microphone request</Button>}
-      {recorder.recording && <div className="mt-5 w-full max-w-md"><audio key={recorder.recording.url} controls preload="metadata" src={recorder.recording.url} className="h-10 w-full" aria-label="Play your recorded answer" /></div>}
+      {recorder.recording && <div className="mt-5 w-full max-w-md"><audio onPlay={onAnswerPlayback} key={recorder.recording.url} controls preload="metadata" src={recorder.recording.url} className="h-10 w-full" aria-label="Play your recorded answer" /></div>}
       {success && <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">Review the transcript below before saving your answer.</p>}
       {recorder.recording && !success && <Button className="mt-5 h-11 px-5" disabled={processing} onClick={onTranscribe}>{processing ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : null}{processing ? "Transcribing…" : transcriptionStatus === "error" ? "Retry transcription" : "Transcribe answer"}{!processing && <ArrowRight />}</Button>}
     </div>
@@ -65,6 +67,6 @@ export function RecorderPanel({ recorder, language, onLanguageChange, hasConfide
       </>}
       <span className="text-xs text-muted-foreground">25 seconds max · 10 MB max</span>
     </div>
-    <p className="mt-1 text-xs leading-5 text-muted-foreground">English, Hindi, Gujarati — or a natural mix. WAV, MP3, M4A, WebM, OGG &amp; FLAC supported.</p>
+    <p className="mt-1 text-xs leading-5 text-muted-foreground">{examinationLanguageLocked ? "Answer in the selected examination language or a natural mix." : "English, Hindi, Gujarati — or a natural mix."} WAV, MP3, M4A, WebM, OGG &amp; FLAC supported.</p>
   </section>;
 }

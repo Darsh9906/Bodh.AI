@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AUDIO_MIME_TYPES, MAX_RECORDING_SECONDS } from "@/lib/constants";
 import { audioFileError, durationSchema, normalizeAudioFile } from "@/lib/validation";
+import type { AudioGate } from "@/lib/question-speech";
 import type { AudioRecording, RecorderStatus, VivaError } from "@/types/viva";
 
-export function useAudioRecorder() {
+export function useAudioRecorder(gate?: AudioGate) {
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [recording, setRecording] = useState<AudioRecording | null>(null);
   const [duration, setDuration] = useState(0);
@@ -30,10 +31,11 @@ export function useAudioRecorder() {
     timeout.current = null;
     stream.current?.getTracks().forEach(track => track.stop());
     stream.current = null;
+    gate?.release("microphone");
     const audioContext = context.current;
     context.current = null;
     if (audioContext && audioContext.state !== "closed") void audioContext.close().catch(() => {});
-  }, []);
+  }, [gate]);
 
   const dispose = useCallback(() => {
     generation.current += 1;
@@ -75,7 +77,9 @@ export function useAudioRecorder() {
   const start = useCallback(async () => {
     if (busy.current) return;
     reset();
+    if (gate && !gate.acquire("microphone")) return;
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined" || typeof AudioContext === "undefined") {
+      gate?.release("microphone");
       setError({ code: "UNSUPPORTED_BROWSER", message: "Microphone recording needs a supported browser on HTTPS or localhost. You can upload an audio file instead." });
       setStatus("error"); return;
     }
@@ -138,7 +142,7 @@ export function useAudioRecorder() {
         : "Your microphone is unavailable. Connect a microphone, close other apps using it, and try again. You can also upload audio." });
       setStatus("error");
     }
-  }, [releaseMicrophone, reset, stop]);
+  }, [releaseMicrophone, reset, stop, gate]);
 
   const upload = useCallback(async (input: File) => {
     if (busy.current) return;

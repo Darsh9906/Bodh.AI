@@ -28,6 +28,8 @@ export const LANGUAGES: { value: LanguageCode; label: string }[] = [
   { value: "en-IN", label: "English" },
   { value: "hi-IN", label: "Hindi" },
   { value: "gu-IN", label: "Gujarati" },
+  { value: "bn-IN", label: "Bengali" },
+  { value: "ta-IN", label: "Tamil" },
 ];
 
 export const AUDIO_MIME_TYPES: Record<string, string> = {

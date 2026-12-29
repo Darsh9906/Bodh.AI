@@ -9,6 +9,8 @@ export default function Home() {
       <span className="mb-5 text-xs font-semibold uppercase tracking-[0.15em] text-primary">Your practice space</span>
       <h1 className="text-3xl font-semibold leading-tight tracking-[-1px] sm:text-4xl">Don&apos;t just study.<br />Prove you understood.</h1>
       <p className="mt-5 text-base leading-7 text-muted-foreground">A little less memorising. A little more explaining.<br className="hidden sm:block" /> Put your understanding into your own words.</p>
+      <Link href="/study" className="mt-7 rounded-xl bg-primary px-5 py-4 text-center text-sm font-medium text-white">Create a viva from your study notes</Link>
+      <Link href="/analytics" className="mt-3 rounded-xl border bg-white px-5 py-3 text-center text-sm font-medium text-primary">View learning analytics</Link>
       <section className="panel mt-9 p-6 sm:p-7" aria-label="Available practice session">
         <div className="mb-5 flex items-center gap-2 text-xs font-medium text-muted-foreground"><BookOpen className="size-4 text-primary" />Artificial Neural Networks</div>
         <h2 className="text-xl font-semibold tracking-tight">Backpropagation</h2>

@@ -12,13 +12,23 @@ import { RecorderPanel } from "@/components/viva/recorder-panel";
 import { TranscriptPanel } from "@/components/viva/transcript-panel";
 import { EvaluationPanel, AttemptHistory } from "@/components/viva/evaluation-panel";
 import { SessionSidebar } from "@/components/viva/session-sidebar";
+import { QuestionVoiceControls } from "@/components/viva/question-voice-controls";
+import { useQuestionVoice } from "@/hooks/useQuestionVoice";
+import { createAudioGate, examinerLanguage, spokenQuestion } from "@/lib/question-speech";
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
+import type { GeneratedContext } from "@/hooks/useVivaSession";
 import { useVivaSession } from "@/hooks/useVivaSession";
+import { AdaptivePanel } from "@/components/study/adaptive-panel";
+import type { VivaQuestion } from "@/types/viva";
 
-export function VivaRoom() {
+export function VivaRoom({ generated, index = 0, count = 1, onNext, onFollowUp }: { generated?: GeneratedContext; index?: number; count?: number; onNext?: () => void; onFollowUp?: (question: VivaQuestion) => void }) {
   const router = useRouter();
-  const recorder = useAudioRecorder();
-  const session = useVivaSession();
+  const [audioGate] = useState(createAudioGate);
+  const recorder = useAudioRecorder(audioGate);
+  const session = useVivaSession(generated);
+  const voiceLanguage = generated?.language ?? examinerLanguage(session.language);
+  const voice = useQuestionVoice(session.question.id, voiceLanguage, audioGate, generated?.token);
+  const stopAudio = () => { voice.stop(); document.querySelectorAll("audio").forEach(element => element.pause()); audioGate.release("examiner"); };
   const reducedMotion = useReducedMotion();
   const [dialog, setDialog] = useState<"exit" | "rerecord" | null>(null);
   const recordingBusy = ["recording", "requesting", "stopping"].includes(recorder.status) || recorder.validating;
@@ -33,6 +43,7 @@ export function VivaRoom() {
   }, [unsaved]);
 
   function confirm() {
+    voice.stop();
     if (dialog === "exit") { recorder.reset(); router.push("/"); }
     else { session.reset(); recorder.reset(); }
     setDialog(null);
@@ -46,11 +57,13 @@ export function VivaRoom() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-[28px] font-semibold leading-tight tracking-[-1px] sm:text-[32px]">Let&apos;s hear your understanding.</h1><p className="mt-2 text-sm leading-6 text-muted-foreground">A quiet space to think out loud. One question at a time.</p></div><span className="rounded-full border bg-white px-3 py-1.5 text-xs text-muted-foreground">Practice Viva · 1 question</span></div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_292px]">
         <div className="min-w-0 space-y-6">
-          <QuestionCard confidence={session.confidence} onConfidenceChange={session.setConfidence} locked={locked} />
-          <RecorderPanel recorder={recorder} language={session.language} onLanguageChange={session.setLanguage} hasConfidence={session.confidence !== null} transcriptionStatus={session.status} transcriptionError={session.error} onTranscribe={() => { if (recorder.recording) void session.transcribe(recorder.recording); }} onRerecord={() => setDialog("rerecord")} loading={!session.restored} />
+          <QuestionCard topic={session.question.topic} index={index} count={count} prompt={spokenQuestion(session.question.id, voiceLanguage) ?? session.question.prompt} voiceControls={<QuestionVoiceControls voice={voice} blocked={recordingBusy || !session.restored} autoLanguage={session.language === "unknown"} />} confidence={session.confidence} onConfidenceChange={session.setConfidence} locked={locked} />
+          <RecorderPanel examinationLanguageLocked={!!generated} recorder={{ ...recorder, start: async () => { stopAudio(); await recorder.start(); } }} onAnswerPlayback={stopAudio} language={session.language} onLanguageChange={language => { stopAudio(); session.setLanguage(language); }} hasConfidence={session.confidence !== null} transcriptionStatus={session.status} transcriptionError={session.error} onTranscribe={() => { if (recorder.recording) void session.transcribe(recorder.recording); }} onRerecord={() => setDialog("rerecord")} loading={!session.restored} />
           <TranscriptPanel locked={session.evaluationStatus === "processing" || !!session.attempt} ready={session.status === "success"} transcript={session.transcript} onChange={session.setTranscript} detectedLanguage={session.detectedLanguage} saved={session.saved || session.draftSaved} onSave={session.save} storageError={session.storageError} />
           <EvaluationPanel session={session} onReattempt={() => setDialog("rerecord")} />
-          <AttemptHistory attempts={session.history} onClear={session.clearHistory} />
+          {generated && session.attempt && <AdaptivePanel attempt={session.attempt} token={generated.token} question={session.question} onFollowUp={onFollowUp} gate={audioGate} onBeforeListen={voice.stop} />}
+          {onNext && <Button disabled={!session.attempt || !session.saved || recordingBusy || session.evaluationStatus === "processing"} onClick={() => { voice.stop(); recorder.reset(); onNext(); }}>{index + 1 === count ? "Complete session" : "Next question"}</Button>}
+          <AttemptHistory attempts={generated ? session.history.filter(a => a.questionId === session.question.id) : session.history} onClear={session.clearHistory} />
         </div>
         <SessionSidebar hasConfidence={session.confidence !== null} hasTranscript={session.status === "success"} saved={session.saved} />
       </div>
