@@ -37,7 +37,7 @@ export function RecorderPanel({ examinationLanguageLocked, onAnswerPlayback, rec
   return <section aria-labelledby="answer-heading" className="panel p-6 sm:p-7">
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div><h2 id="answer-heading" className="font-semibold">Your answer</h2><p className="mt-1 text-xs text-muted-foreground">Your words. Your language.</p></div>
-      <div className="flex items-center gap-2 rounded-lg border bg-white px-3 py-2">
+      <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
         <Globe2 className="size-4 text-muted-foreground" aria-hidden="true" />
         <label htmlFor="answer-language" className="sr-only">Examination and answer language</label>
         <select id="answer-language" value={language} disabled={inputLocked || examinationLanguageLocked} onChange={event => onLanguageChange(event.target.value as LanguageCode)} className="max-w-36 bg-transparent pr-2 text-sm outline-none disabled:opacity-60">
@@ -47,7 +47,7 @@ export function RecorderPanel({ examinationLanguageLocked, onAnswerPlayback, rec
     </div>
     <div className={`mt-6 flex flex-col items-center rounded-xl border px-4 py-7 ${recording ? "border-primary/20 bg-primary/[0.025]" : "border-border/70 bg-background/70"}`}>
       {success ? <div className="flex size-16 items-center justify-center rounded-full bg-success/10 text-success"><Check className="size-7" /></div>
-        : <button type="button" aria-label={recording ? "Stop recording" : requesting ? "Waiting for microphone permission" : "Start recording"} onClick={recording ? recorder.stop : recorder.start} disabled={(!recording && (busy || !hasConfidence || !!recorder.recording || loading))} className={`flex size-[72px] shrink-0 items-center justify-center rounded-full shadow-sm transition-colors focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-45 ${recording ? "bg-destructive text-white hover:bg-destructive/90" : "bg-primary text-white hover:bg-primary/90"}`}>
+        : <button type="button" aria-label={recording ? "Stop recording" : requesting ? "Waiting for microphone permission" : "Start recording"} onClick={recording ? recorder.stop : recorder.start} disabled={(!recording && (busy || !hasConfidence || !!recorder.recording || loading))} className={`flex size-[72px] shrink-0 items-center justify-center rounded-full shadow-sm transition-colors focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-45 ${recording ? "bg-destructive text-primary-foreground hover:bg-destructive/90" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
           {busy ? <LoaderCircle className="size-7 animate-spin motion-reduce:animate-none" /> : recording ? <Square className="size-6 fill-current" /> : <Mic className="size-7" />}
         </button>}
       <p role="status" aria-live="polite" className="mt-4 flex items-center gap-2 text-sm font-medium">{recording && <span className="size-2 rounded-full bg-destructive" />}{label}</p>

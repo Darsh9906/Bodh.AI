@@ -10,6 +10,7 @@ export function AudioWaveform({ analyser }: { analyser: AnalyserNode | null }) {
     const ctx = element.getContext("2d");
     if (!ctx) return;
     let frame = 0;
+    const stroke = getComputedStyle(element).getPropertyValue(analyser ? "--voice" : "--input").trim();
     const samples = new Uint8Array(analyser?.fftSize ?? 256);
     const draw = () => {
       const ratio = window.devicePixelRatio || 1;
@@ -18,7 +19,7 @@ export function AudioWaveform({ analyser }: { analyser: AnalyserNode | null }) {
       if (element.width !== width * ratio || element.height !== height * ratio) { element.width = width * ratio; element.height = height * ratio; }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = analyser ? "#4F46E5" : "#CBD5E1";
+      ctx.strokeStyle = stroke;
       ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath();
       if (analyser) analyser.getByteTimeDomainData(samples);
       for (let i = 0; i < samples.length; i++) {

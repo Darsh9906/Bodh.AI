@@ -1,0 +1,29 @@
+﻿.scene {
+  position:absolute;
+  width:min(50vw,82svh,860px);
+  aspect-ratio:1;
+  right:max(2.6vw,calc((100vw - 1610px)/2));
+  top:50%;
+  translate:0 -50%;
+  pointer-events:none;
+  container-type:inline-size;
+}
+.scene canvas,.orbits,.orbits > svg:first-child { position:absolute; inset:0; width:100%; height:100%; }
+.orbits span,.orbits .leaf { position:absolute; animation:drift 5s ease-in-out infinite alternate; }
+.orbits span { font:italic 5.4cqw Georgia,serif; color:#583726; text-shadow:0 1px 10px white; }
+.leaf { width:20%; top:12%; left:5%; rotate:-12deg; }
+.orbits .math { top:8%; right:12%; rotate:9deg; animation-delay:-2s; }
+.orbits .hindi { top:48%; right:4%; color:#bb4319; rotate:8deg; font-style:normal; }
+.orbits .gujarati { bottom:14%; left:13%; rotate:-9deg; font-size:4.6cqw; font-style:normal; color:#116e68; animation-delay:-3s; }
+.orbits .formula { bottom:11%; right:15%; rotate:10deg; font-size:4.4cqw; animation-delay:-1s; }
+.orbits .integral { left:9%; top:42%; color:#de5c19; rotate:-6deg; font-size:7cqw; }
+@keyframes drift { to { translate:0 -1.3cqw; } }
+@media(max-width:900px) {
+  .scene { width:48vw; right:0; }
+}
+@media(max-width:680px) {
+  .scene { position:relative; transform:none !important; inset:auto; translate:none; width:min(100%,39svh,362px); margin:auto; flex:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .orbits span,.orbits .leaf { animation:none; }
+}
